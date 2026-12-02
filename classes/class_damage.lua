@@ -1845,7 +1845,9 @@ function Details:RefreshWindowAddOnApocalypse(instanceObject, session, durationI
 	end
 
 	local baseframe = instanceObject.baseframe
-	baseframe.reportData = session
+	local showingTestBars = Details:IsShowingTestBars(instanceObject)
+	-- A report can only represent a real combat session.
+	baseframe.reportData = not showingTestBars and session or nil
 	---@type damagemeter_combat_source[]
 	local combatSources = session.combatSources
 
@@ -1902,6 +1904,12 @@ function Details:RefreshWindowAddOnApocalypse(instanceObject, session, durationI
 	end
 
 	local combatTime = session.durationSeconds or durationInSeconds or 60
+	local previewTotal
+	if showingTestBars then
+		local isPerSecond = (mainDisplay == DETAILS_ATTRIBUTE_DAMAGE and subDisplay == DETAILS_SUBATTRIBUTE_DPS)
+			or (mainDisplay == DETAILS_ATTRIBUTE_HEAL and subDisplay == DETAILS_SUBATTRIBUTE_HPS)
+		previewTotal = isPerSecond and total / combatTime or total
+	end
 	--bUsingCustomLeftText = instanceObject.row_info.textL_enable_custom_text
 	--bUsingCustomRightText = instanceObject.row_info.textR_enable_custom_text
 
@@ -1965,7 +1973,7 @@ function Details:RefreshWindowAddOnApocalypse(instanceObject, session, durationI
 				totalToUse = total --should be totalPerSecond
 			end
 
-			Details:SimpleFormat(row1.lineText2, row1.lineText3, row1.lineText4, AbbreviateNumbers(totalToUse, Details.abbreviateOptionsDamage), nil, nil, ruleToUse)
+			Details:SimpleFormat(row1.lineText2, row1.lineText3, row1.lineText4, AbbreviateNumbers(previewTotal or totalToUse, Details.abbreviateOptionsDamage), nil, nil, ruleToUse)
 			--percentNumber = math.floor((damageTotal/instanceObject.top) * 100)
 			row1:SetValue(100)
 			local r, g, b = unpack(instanceObject.total_bar.color)
@@ -2042,6 +2050,10 @@ function Details:RefreshWindowAddOnApocalypse(instanceObject, session, durationI
 				totalToUse = session.totalAmount
 			end
 
+			if showingTestBars then
+				ruleToUse = -1 --the preview total has no per-second or percentage column
+				totalToUse = previewTotal
+			end
 			Details:SimpleFormat(row1.lineText2, row1.lineText3, row1.lineText4, AbbreviateNumbers(totalToUse, Details.abbreviateOptionsDamage), nil, nil, ruleToUse)
 			--percentNumber = math.floor((damageTotal/instanceObject.top) * 100)
 			row1:SetValue(100)
@@ -2104,7 +2116,7 @@ function Details:RefreshWindowAddOnApocalypse(instanceObject, session, durationI
 
 	--beta, hidar barras n�o usadas durante um refresh for�ado
 	--if (bForceUpdate or false) then
-		if (instanceObject.modo == 2) then --group
+		if (instanceObject.modo == 2 or showingTestBars) then
 			for i = whichRowLine, instanceObject.rows_fit_in_window do
 				instanceObject.barras[i]:Hide()
 				--Details.FadeHandler.Fader(instanceObject.barras [i], "in", Details.fade_speed)
@@ -2186,7 +2198,7 @@ local lastEventTime = 0
 function Details222.BParser.UpdateAppocalypse(instance, bForceUpdate)
 	---@cast instance instance
 
-	if Details:IsTestBarOngoing() then
+	if Details:IsShowingTestBars(instance) then
 		return
 	end
 
@@ -2212,7 +2224,9 @@ function Details222.BParser.UpdateAppocalypse(instance, bForceUpdate)
 	end
 
 	local session = instance:GetSegmentObject()
-	Details:RefreshWindowAddOnApocalypse(instance, session, session.durationSeconds)
+	if session then
+		Details:RefreshWindowAddOnApocalypse(instance, session, session.durationSeconds)
+	end
 end
 
 function Details222.Apocalypse.ShouldUseGameData(instance)

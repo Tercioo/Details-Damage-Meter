@@ -1142,6 +1142,9 @@ local lineScript_Onmouseup = function(self, button)
 
 	if (self.mouse_down and (self.mouse_down+0.4 > GetTime() and (x == self.x and y == self.y)) or (x == self.x and y == self.y)) then
 		if (self.button == "LeftButton" or self.button == "MiddleButton") then
+			if Details:IsShowingTestBars(instanceObject) then
+				return
+			end
             --Temporary disabling of Resource breakdowns since not implemented
 			if not detailsFramework.IsAddonApocalypseWow() then
 				if (instanceObject.atributo == 5 or instanceObject.atributo == 3 or bIsShiftDown) then
@@ -1244,6 +1247,9 @@ end
 local iconFrame_OnEnter = function(self)
 	---@type detailsline
 	local instanceLine = self.row
+	if Details:IsShowingTestBars(instanceLine._instance) then
+		return
+	end
 	local actor = instanceLine.minha_tabela
 
 	if not actor then

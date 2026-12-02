@@ -3640,6 +3640,9 @@ combatEventFrame:SetScript("OnEvent", function(mySelf, ev, ...)
         local inCombat = ...
         if inCombat then
             bPlayerInCombat = true
+            if Details:IsUsingBlizzardAPI() then
+                Details:StopTestBarUpdate()
+            end
             local now = GetTime()
 
             if (now ~= evTime) then

@@ -1,43 +1,178 @@
 
 local Details = _G.Details
-local addonName, Details222 = ...
+local testBarPreviews = {}
 
-local testTime = 10
-local EDIT_MODE_SESSION =
-{
-	combatSources =
-	{
-		{ totalAmount = 100000; amountPerSecond = 100000/testTime; name = DAMAGE_METER_EDIT_MODE_SOURCE_1; classFilename = "DEATHKNIGHT"; },
-		{ totalAmount = 86000; amountPerSecond = 86000/testTime; name = DAMAGE_METER_EDIT_MODE_SOURCE_3; classFilename = "WARLOCK"; },
-		{ totalAmount = 71000; amountPerSecond = 67000/testTime; name = DAMAGE_METER_EDIT_MODE_SOURCE_7; classFilename = "HUNTER"; },
-		{ totalAmount = 67000; amountPerSecond = 71000/testTime; name = DAMAGE_METER_EDIT_MODE_SOURCE_6; classFilename = "DEMONHUNTER"; },
-		{ totalAmount = 56000; amountPerSecond = 56000/testTime; name = DAMAGE_METER_EDIT_MODE_SOURCE_4; classFilename = "SHAMAN"; },
-		{ totalAmount = 41000; amountPerSecond = 41000/testTime; name = DAMAGE_METER_EDIT_MODE_SOURCE_5; classFilename = "PALADIN"; },
-	},
-	maxAmount = 100000,
-    totalAmount = 100000 + 86000 + 71000 + 67000 + 56000 + 41000,
-    durationSeconds = testTime,
+local healingSources = {
+    {name = "Velen", classFilename = "PRIEST", totalAmount = 52000},
+    {name = "Eonar", classFilename = "DRUID", totalAmount = 41000},
+    {name = "Your Neighbor", classFilename = "SHAMAN", totalAmount = 27000},
+    {name = "Bolvar Fordragon", classFilename = "PALADIN", totalAmount = 18000},
 }
+
+-- A value of true uses the designer's default set of sample players.
+local sampleSources = {
+    DamageDone = true,
+    Dps = true,
+    DamageTaken = {
+        {name = "Stormwind Guard", classFilename = "WARRIOR", totalAmount = 81000},
+        {name = "Bolvar Fordragon", classFilename = "PALADIN", totalAmount = 38000},
+        {name = "Huffer", classFilename = "HUNTER", totalAmount = 9000},
+    },
+    AvoidableDamageTaken = {
+        {name = "Ragnaros", classFilename = "MAGE", totalAmount = 12000},
+        {name = "Huffer", classFilename = "HUNTER", totalAmount = 7000},
+        {name = "Your Neighbor", classFilename = "SHAMAN", totalAmount = 4000},
+    },
+    EnemyDamageTaken = {
+        {name = "Illidan Stormrage", totalAmount = 176000},
+        {name = "Stormwind Guard", totalAmount = 43000},
+        {name = "Footman Malakai", totalAmount = 28000},
+    },
+    HealingDone = healingSources,
+    Hps = healingSources,
+    Absorbs = {
+        {name = "Velen", classFilename = "PRIEST", totalAmount = 22000},
+        {name = "Bolvar Fordragon", classFilename = "PALADIN", totalAmount = 8500},
+        {name = "Eonar", classFilename = "DRUID", totalAmount = 3000},
+    },
+    Interrupts = {
+        {name = "Huffer", classFilename = "HUNTER", totalAmount = 7},
+        {name = "Ragnaros", classFilename = "MAGE", totalAmount = 4},
+        {name = "Your Neighbor", classFilename = "SHAMAN", totalAmount = 2},
+    },
+    Dispels = {
+        {name = "Velen", classFilename = "PRIEST", totalAmount = 6},
+        {name = "Eonar", classFilename = "DRUID", totalAmount = 3},
+        {name = "Your Neighbor", classFilename = "SHAMAN", totalAmount = 1},
+    },
+    Deaths = {
+        {name = "Huffer", classFilename = "HUNTER", totalAmount = 1, deathTimeSeconds = 4, deathRecapID = 1},
+        {name = "Ragnaros", classFilename = "MAGE", totalAmount = 1, deathTimeSeconds = 9, deathRecapID = 1},
+    },
+}
+
+local samplesByAttributeType = {
+    [DETAILS_SUBATTRIBUTE_HEALPOTION] = {
+        {name = "Huffer", classFilename = "HUNTER", totalAmount = 14000, percent = 70},
+        {name = "Ragnaros", classFilename = "MAGE", totalAmount = 6000, percent = 30},
+    },
+    [DETAILS_SUBATTRIBUTE_DAMAGEMYSPELLS] = {
+        {name = "Fireball", totalAmount = 64000, isSpellRow = true, spellIcon = 135812},
+        {name = "Pyroblast", totalAmount = 38000, isSpellRow = true, spellIcon = 135808},
+        {name = "Fire Blast", totalAmount = 12000, isSpellRow = true, spellIcon = 135807},
+    },
+    [DETAILS_SUBATTRIBUTE_HEALMYSPELLS] = {
+        {name = "Flash Heal", totalAmount = 32000, isSpellRow = true, spellIcon = 135907},
+        {name = "Renew", totalAmount = 18000, isSpellRow = true, spellIcon = 135953},
+        {name = "Heal", totalAmount = 10000, isSpellRow = true, spellIcon = 135915},
+    },
+}
+
+local damageMeterType = Enum and Enum.DamageMeterType
+if damageMeterType then
+    for sampleType, sources in pairs(sampleSources) do
+        local attributeType = damageMeterType[sampleType]
+        if attributeType ~= nil then
+            samplesByAttributeType[attributeType] = sources
+        end
+    end
+end
+
+local function isMeterWindow(instance)
+    local mode = instance:GetMode()
+    return mode == DETAILS_MODE_GROUP or mode == DETAILS_MODE_ALL
+end
+
+local function getSampleSources(instance)
+    if not instance:IsEnabled() or not instance.baseframe or not isMeterWindow(instance) then
+        return
+    end
+
+    local mainDisplay, subDisplay = instance:GetDisplay()
+    -- The parser defaults unknown displays to DamageDone. Only offer samples for mapped displays.
+    if mainDisplay ~= DETAILS_ATTRIBUTE_DAMAGE and mainDisplay ~= DETAILS_ATTRIBUTE_HEAL and
+        mainDisplay ~= DETAILS_ATTRIBUTE_MISC then
+        return
+    end
+    if not subDisplay or subDisplay < 1 or subDisplay > Details.atributos[mainDisplay] then
+        return
+    end
+
+    local attributeType = instance:GetAttributeType()
+    return samplesByAttributeType[attributeType], attributeType
+end
+
+function Details:IsShowingTestBars(instance)
+    local preview = testBarPreviews[instance]
+    return preview ~= nil and instance:GetPinnedSession() == preview.session
+end
+
+local function clearTestBarRows(instance)
+    instance:ResetaGump()
+    for _, row in ipairs(instance.barras) do
+        row.sourceData = nil
+        row:Hide()
+    end
+end
+
+local function releaseTestBarPreview(instance, redrawLiveData)
+    local preview = testBarPreviews[instance]
+    if not preview then
+        return
+    end
+    testBarPreviews[instance] = nil
+    if instance:GetPinnedSession() ~= preview.session then
+        return
+    end
+
+    Details:StopFeedingInstance(instance)
+    instance.player_top_dps = preview.playerTopDps
+    clearTestBarRows(instance)
+
+    if redrawLiveData and instance:IsEnabled() and isMeterWindow(instance) then
+        instance:RefreshData(true)
+    end
+end
+
+local function updateTestBarPreview(instance)
+    local sources, attributeType = getSampleSources(instance)
+    local preview = testBarPreviews[instance]
+    if preview and (not sources or attributeType ~= preview.attributeType) then
+        releaseTestBarPreview(instance, not sources)
+    end
+
+    if sources and not instance:GetPinnedSession() then
+        local session = Details:CreateTestSession(type(sources) == "table" and sources or nil)
+        testBarPreviews[instance] = {
+            session = session,
+            attributeType = attributeType,
+            playerTopDps = instance.player_top_dps,
+        }
+        clearTestBarRows(instance)
+        -- Pin only the renderer input. Switching the source can clear a restored saved segment.
+        instance:SetPinnedSession(session)
+        instance:RefreshData(true)
+    end
+end
+
+local testBarWindowListener = Details:CreateEventListener()
+testBarWindowListener:RegisterEvent("DETAILS_INSTANCE_CLOSE", function(_, instance)
+    releaseTestBarPreview(instance)
+end)
 
 function Details:TestBarsUpdate()
     if Details:IsUsingBlizzardAPI() then
-        local lowerInstanceId = Details:GetLowerInstanceNumber()
-        local instanceObject = Details:GetInstance(lowerInstanceId)
-        if not instanceObject then
-            --pick the first window open
-            for instance in Details:ListInstances() do
-                if instance:IsEnabled() then
-                    instanceObject = instance
-                    break
-                end
-            end
-            if not instanceObject then
-                Details:Msg("No instance found to update test bars.")
-                return
-            end
+        if not Details:IsTestBarOngoing() then
+            return
         end
-        instanceObject:SetApocalypseSourceType(Details222.Apocalypse.TypeGame)
-        Details:RefreshWindowAddOnApocalypse(instanceObject, EDIT_MODE_SESSION, EDIT_MODE_SESSION.durationSeconds)
+        if InCombatLockdown() then
+            Details:StopTestBarUpdate()
+            return
+        end
+
+        for _, instance in Details:ListInstances() do
+            updateTestBarPreview(instance)
+        end
     else
         local current_combat = Details:GetCombat("current")
         for index, actor in current_combat[1]:ListActors() do
@@ -54,16 +189,27 @@ function Details:TestBarsUpdate()
 end
 
 function Details:StartTestBarUpdate()
-    if (Details.test_bar_update) then
+    local useBlizzardAPI = Details:IsUsingBlizzardAPI()
+    if useBlizzardAPI and (InCombatLockdown() or Details:IsTestBarOngoing()) then
+        return
+    end
+    if Details.test_bar_update then
         Details:CancelTimer(Details.test_bar_update)
     end
-    Details.test_bar_update = Details:ScheduleRepeatingTimer ("TestBarsUpdate", 0)
+    Details.test_bar_update = Details:ScheduleRepeatingTimer("TestBarsUpdate", useBlizzardAPI and 0.1 or 0)
+    if useBlizzardAPI then
+        Details:TestBarsUpdate()
+    end
 end
+
 function Details:StopTestBarUpdate()
-    if (Details.test_bar_update) then
+    if Details.test_bar_update then
         Details:CancelTimer(Details.test_bar_update)
+        Details.test_bar_update = nil
     end
-    Details.test_bar_update = nil
+    for instance in pairs(testBarPreviews) do
+        releaseTestBarPreview(instance, true)
+    end
 end
 
 function Details:IsTestBarOngoing()
@@ -71,6 +217,10 @@ function Details:IsTestBarOngoing()
 end
 
 function Details:CreateTestBars (alphabet, isArena)
+    if Details:IsUsingBlizzardAPI() then
+        return Details:StartTestBarUpdate()
+    end
+
     local current_combat = Details:GetCombat("current")
     local pclass = select(2, UnitClass("player"))
 

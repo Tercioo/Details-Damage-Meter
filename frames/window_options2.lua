@@ -264,12 +264,14 @@ function Details222.OptionsPanel.InitializeOptionsWindow(instance)
 	--create test bars ~test
         detailsFramework:NewColor("C_OptionsButtonOrange", 0.9999, 0.8196, 0, 1)
         local create_test_bars_func = function()
-            if (not Details.test_bar_update) then
-                Details:StartTestBarUpdate()
-            else
+            if Details:IsTestBarOngoing() then
                 Details:StopTestBarUpdate()
+            else
+                Details:StartTestBarUpdate()
             end
-            Details.CreateTestBars()
+            if not Details:IsUsingBlizzardAPI() then
+                Details:CreateTestBars()
+            end
         end
 
         local fillbars = detailsFramework:NewButton(optionsFrame, _, "$parentCreateExampleBarsButton", nil, 140, 20, create_test_bars_func, nil, nil, nil, Loc ["STRING_OPTIONS_TESTBARS"], 1)

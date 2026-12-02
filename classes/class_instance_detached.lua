@@ -123,25 +123,20 @@ local TEST_SESSION_SOURCES = {
 }
 
 ---builds a fake session which can be rendered into a single window
+---@param sampleSources table[]|nil defaults to the designer's damage sample
 ---@return table session
-function Details:CreateTestSession()
+function Details:CreateTestSession(sampleSources)
 	local combatSources = {}
 	local totalAmount = 0
 	local maxAmount = 0
 
-	for index, sourceInfo in ipairs(TEST_SESSION_SOURCES) do
-		combatSources[index] = {
-			name = sourceInfo.name,
-			classFilename = sourceInfo.classFilename,
-			totalAmount = sourceInfo.totalAmount,
-			amountPerSecond = sourceInfo.totalAmount / TEST_SESSION_DURATION,
-		}
+	for index, sourceInfo in ipairs(sampleSources or TEST_SESSION_SOURCES) do
+		local source = detailsFramework.table.copy({}, sourceInfo)
+		source.amountPerSecond = source.totalAmount / TEST_SESSION_DURATION
+		combatSources[index] = source
 
-		totalAmount = totalAmount + sourceInfo.totalAmount
-
-		if (sourceInfo.totalAmount > maxAmount) then
-			maxAmount = sourceInfo.totalAmount
-		end
+		totalAmount = totalAmount + source.totalAmount
+		maxAmount = math.max(maxAmount, source.totalAmount)
 	end
 
 	return {
