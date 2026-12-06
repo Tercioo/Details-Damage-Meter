@@ -327,7 +327,9 @@ end
 ---@param actorObject actor
 ---@return detailsbreakdownmidnight_window
 function breakdownMidnight.OpenApocalypseBreakdown(windowIndex, instance, segmentType, segmentId, attributeId, actorObject)
-    if Details222.BParser.InSecretLockdown() or Details222.Apocalypse.IsServerInCombat(true) then
+    --full scan of all segments for secrets, tell the player why the window did not open instead of failing silently
+    if Details222.Apocalypse.IsServerInCombat(false, false, true) then
+        Details:Msg("the breakdown can't be opened while in combat.")
         return
     end
 

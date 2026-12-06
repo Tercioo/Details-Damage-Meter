@@ -1168,7 +1168,6 @@ local lineScript_Onmouseup = function(self, button)
 					return Details:ReportSingleLine(instanceObject, self)
 				end
 			end
-
 			if (instanceObject:GetApocalypseSourceType() == Details222.Apocalypse.TypeGame) then
 				if Details:IsUsingBlizzardAPI(instanceObject) then
 					local instanceLine = self

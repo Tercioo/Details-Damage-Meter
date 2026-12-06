@@ -320,6 +320,23 @@ local function CreatePluginFrames (data)
 		end
 	end
 
+	--remove the realm name (last name on forever) and transliterate when the window has the option enabled
+	--pets have no guid lookup by name, so their name is kept as is
+	--only retail and forever, classic versions keep the old name handling
+	local GetDisplayName = function(unitName)
+		if (isClassicWow) then
+			return ThreatMeter:GetOnlyName(unitName)
+		end
+
+		local displayName = Details:RemoveRealmName(unitName, UnitGUID(unitName))
+
+		if (instance and instance.row_info.textL_translit_text) then
+			displayName = Details:TransliterateName(displayName)
+		end
+
+		return displayName
+	end
+
 	local Threater = function()
 
 		local options = ThreatMeter.options
@@ -559,7 +576,7 @@ local function CreatePluginFrames (data)
 					thisRow._icon:SetTexture ([[Interface\LFGFrame\UI-LFG-Icon-PortraitRoles]])
 					thisRow._icon:SetTexCoord (_unpack (RoleIconCoord [role]))
 
-					thisRow:SetLeftText (ThreatMeter:GetOnlyName (threatActor [1]))
+					thisRow:SetLeftText (GetDisplayName (threatActor [1]))
 
 					local pct = threatActor [useAbsoluteMode and 7 or 2]
 
@@ -613,7 +630,7 @@ local function CreatePluginFrames (data)
 				if (threat_actor) then
 					if (threat_actor [2] and threat_actor [2] > 0.1) then
 						local thisRow = ThreatMeter.ShownRows [#ThreatMeter.ShownRows]
-						thisRow:SetLeftText (player)
+						thisRow:SetLeftText (isClassicWow and player or GetDisplayName (player))
 						--thisRow.textleft:SetTextColor (unpack (RAID_CLASS_COLORS [threat_actor [5]]))
 						local role = threat_actor [4]
 						thisRow._icon:SetTexture ([[Interface\LFGFrame\UI-LFG-Icon-PortraitRoles]])

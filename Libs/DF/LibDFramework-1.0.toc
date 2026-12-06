@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120107
 ## Title: Lib: LibDFramework-1.0
 ## Notes: Base Framework for many Addons
 

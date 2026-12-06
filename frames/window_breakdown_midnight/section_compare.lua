@@ -85,10 +85,11 @@ end
 local getComparableSegmentId = function(windowFrame)
     local segmentType = windowFrame:GetCurrentSegmentType()
     if (segmentType == 1) then --current segment always resolves from live list
+        --the newest segment is the last one in the list
         local allSegments = Details222.B.GetAllSegments()
-        local currentSegment = allSegments[1]
+        local currentSegment = allSegments[#allSegments]
         local currentSegmentId = currentSegment and currentSegment.sessionID
-        if (currentSegmentId >= 1) then
+        if (currentSegmentId and currentSegmentId >= 1) then
             return currentSegmentId
         end
     end
