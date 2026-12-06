@@ -156,7 +156,8 @@ function itemLevelCore:CalcItemLevel(unitid, guid, shout)
 
 		if (not DetailsFramework.IsTimewalkWoW() and GetInspectSpecialization) then
 			spec = GetInspectSpecialization(unitid)
-			if (spec and spec ~= 0) then
+			--the spec can be a secret number, which can't be compared
+			if (spec and not (issecretvalue and issecretvalue(spec)) and spec ~= 0) then
 				Details.cached_specs [guid] = spec
 				Details:SendEvent("UNIT_SPEC", nil, unitid, spec, guid)
 			end
