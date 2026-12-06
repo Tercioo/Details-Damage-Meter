@@ -8688,11 +8688,12 @@ end
 
 		gameCooltip:AddLine("$div", nil, 1, nil, -5, -11)
 
-		gameCooltip:AddLine(Loc["STRING_ERASE_DATA_OVERALL"], nil, 1, "white", nil, Details.font_sizes.menus, Details.font_faces.menus)
+		local resetLabelFont = GetLocale() == "ruRU" and [[Interface\AddOns\Details\fonts\Expressway.TTF]] or Details.font_faces.menus
+		gameCooltip:AddLine(Loc["STRING_ERASE_DATA_OVERALL"], nil, 1, "white", nil, Details.font_sizes.menus, resetLabelFont)
 		gameCooltip:AddIcon([[Interface\Buttons\UI-StopButton]], 1, 1, 14, 14, 0, 1, 0, 1, "orange")
 		gameCooltip:AddMenu(1, Details.tabela_historico.ResetOverallData)
 
-		gameCooltip:AddLine(Loc["STRING_ERASE_DATA"], nil, 1, "white", nil, Details.font_sizes.menus, Details.font_faces.menus)
+		gameCooltip:AddLine(Loc["STRING_ERASE_DATA"], nil, 1, "white", nil, Details.font_sizes.menus, resetLabelFont)
 		gameCooltip:AddIcon([[Interface\Buttons\UI-StopButton]], 1, 1, 14, 14, 0, 1, 0, 1, "red")
 		gameCooltip:AddMenu(1, Details.tabela_historico.ResetAllCombatData)
 
