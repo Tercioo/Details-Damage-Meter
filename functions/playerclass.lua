@@ -413,7 +413,8 @@ do
 				for i = 1, #tooltipData.lines do
 					local thisLineData = tooltipData.lines[i]
 					local text = thisLineData.leftText
-					if (text and thisLineData.type == 0) then
+					--tooltip text can be a secret value, which can't be used as a table key
+					if (text and thisLineData.type == 0 and not (issecretvalue and issecretvalue(text))) then
 						local specId = specNamesToId[text]
 --14x Details/functions/playerclass.lua:417: attempted to index a table that cannot be indexed with secret keys
 --[Details/functions/playerclass.lua]:417: in function '?'						
