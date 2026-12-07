@@ -390,6 +390,10 @@ function DetailsMythicPlusFrame.MergeSegmentsOnEnd() --~merge
             Details222.StorageScheduler.Add(function(segmentId, ...) --segmentId is a payload
                 Details222.MythicPlus.LogStep("MergeSegmentsOnEnd() -> AddOverallAsSegment() called (start).")
                 local overallSegment = Details222.BParser.AddOverallAsSegment()
+                if not overallSegment then
+                    --blizzard data still has secret values, ask the scheduler to try again later
+                    return false
+                end
                 --attach mythic+ metadata so SaveSegment can populate savedsegmentheader.
                 --without this, header.mythicPlusLevel / mythicPlusZoneName are nil and
                 --neither the saved-segment list nor the history view can classify the run.

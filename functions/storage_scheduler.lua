@@ -113,7 +113,13 @@ function Details222.StorageScheduler.Start()
                     local payload = queueInfo.payload
                     --do not throw errors for the user
                     local okay, errorText = pcall(callback, unpack(payload))
-                    if not okay then
+                    if okay and errorText == false then
+                        --callback reported the data isn't ready yet, keep it in the queue for a limited time
+                        queueInfo.attemptsNotReady = (queueInfo.attemptsNotReady or 0) + 1
+                        if queueInfo.attemptsNotReady > 20 then
+                            table.remove(storage.queue, i)
+                        end
+                    elseif not okay then
                         --notify the player
                         Details:Msg("Storage queue error:", errorText)
                         print("loop", "error", segmentId, errorText)
