@@ -30,7 +30,7 @@ end
 
 --api locals
 local PixelUtil = PixelUtil or DFPixelUtil
-local version = 35
+local version = 36
 
 local CONST_MENU_TYPE_MAINMENU = "main"
 local CONST_MENU_TYPE_SUBMENU = "sub"
@@ -414,6 +414,22 @@ function DF:CreateCoolTip()
 
 		if (not frame2.FlashAnimation) then
 			DF:CreateFlashAnimation(frame2)
+		end
+
+	--BackdropTemplateMixin:SetupTextureCoordinates does math with the frame size, it errors when the size is secret (frame anchored to a secret frame)
+	--it runs from the backdrop OnSizeChanged and from SetBackdrop, skip it while the size is secret and refresh later on gameCooltip:SetMyPoint()
+		local setupTextureCoordinatesSecretSafe = function(self)
+			if (issecretvalue(self:GetWidth()) or issecretvalue(self:GetHeight())) then
+				self.backdropCoordsPending = true
+				return
+			end
+			self.backdropCoordsPending = nil
+			return BackdropTemplateMixin.SetupTextureCoordinates(self)
+		end
+
+		if (BackdropTemplateMixin and BackdropTemplateMixin.SetupTextureCoordinates) then
+			frame1.SetupTextureCoordinates = setupTextureCoordinatesSecretSafe
+			frame2.SetupTextureCoordinates = setupTextureCoordinatesSecretSafe
 		end
 
 	function GameCooltip:ShowRoundedCorner()
@@ -2612,6 +2628,14 @@ function DF:CreateCoolTip()
 
 		frame1:ClearAllPoints()
 		PixelUtil.SetPoint(frame1, gameCooltip.OptionsTable.MyAnchor, anchor, gameCooltip.OptionsTable.RelativeAnchor, 0 + moveX + gameCooltip.OptionsTable.WidthAnchorMod, 10 + gameCooltip.OptionsTable.HeightAnchorMod + moveY)
+
+		--refresh the backdrop texture coordinates skipped while the frame size was secret
+		if (frame1.backdropCoordsPending) then
+			frame1:SetupTextureCoordinates()
+		end
+		if (frame2.backdropCoordsPending) then
+			frame2:SetupTextureCoordinates()
+		end
 
 		local bHadXPositionOutOfScreen = false
 		local bHadYPositionOutOfScreen = false
