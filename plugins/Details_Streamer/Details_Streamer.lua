@@ -918,7 +918,7 @@ function StreamOverlay:GetSpellInformation(spellId)
 
 	local backgroundcolor
 
-	local spellInfo = LIB_OPEN_RAID_COOLDOWNS_INFO[spellId]
+	local spellInfo = LIB_OPEN_RAID_COOLDOWNS_INFO and LIB_OPEN_RAID_COOLDOWNS_INFO[spellId]
 	if (spellInfo) then
 		backgroundcolor = spellTypeColor[spellInfo.type]
 	end

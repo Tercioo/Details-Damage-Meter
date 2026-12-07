@@ -1092,6 +1092,20 @@ detailsFramework.CastFrameFunctions = {
 		self.fadeInAnimation.alpha1:SetDuration(self.Settings.FadeInTime)
 	end,
 
+	--stops the timer driven fill where it is now, the bar value is secret and can't be set back from GetValue (12.2)
+	FreezeTimer = function(self)
+		--nothing to freeze before the first cast
+		if (not self.durationObject) then
+			return
+		end
+
+		local frozenDuration = self.durationObject:Copy()
+		local clock = C_DurationUtil.CreateManualClock()
+		clock:SetTime(GetTime())
+		frozenDuration:SetClock(clock)
+		self:SetTimerDuration(frozenDuration, Enum.StatusBarInterpolation.Immediate, self.timerDirection or Enum.StatusBarTimerDirection.ElapsedTime)
+	end,
+
 	SetDefaultColor = function(self, colorType, r, g, b, a)
 		assert(type(colorType) == "string", "DetailsFramework: CastBar:SetDefaultColor require a string in the first argument.")
 		self.Colors[colorType]:SetColor(r, g, b, a)
@@ -1655,7 +1669,8 @@ detailsFramework.CastFrameFunctions = {
 
 			--self:SetMinMaxValues(self.minValue, self.maxValue)
 			--self:SetValue(self.value)
-			self:SetTimerDuration(durationObject, Enum.StatusBarInterpolation.Immediate, Enum.StatusBarTimerDirection.ElapsedTime)
+			self.timerDirection = Enum.StatusBarTimerDirection.ElapsedTime
+			self:SetTimerDuration(durationObject, Enum.StatusBarInterpolation.Immediate, self.timerDirection)
 			
 			if (not self.Settings.DontUpdateAlpha) then
 				self:SetAlpha(1)
@@ -1873,7 +1888,8 @@ detailsFramework.CastFrameFunctions = {
 
 			--self:SetMinMaxValues(self.minValue, self.maxValue)
 			--self:SetValue(self.value)
-			self:SetTimerDuration(durationObject, Enum.StatusBarInterpolation.Immediate, self.empowered and Enum.StatusBarTimerDirection.ElapsedTime or Enum.StatusBarTimerDirection.RemainingTime)
+			self.timerDirection = self.empowered and Enum.StatusBarTimerDirection.ElapsedTime or Enum.StatusBarTimerDirection.RemainingTime
+			self:SetTimerDuration(durationObject, Enum.StatusBarInterpolation.Immediate, self.timerDirection)
 
 			if (not self.Settings.DontUpdateAlpha) then
 				self:SetAlpha(1)
@@ -1928,15 +1944,11 @@ detailsFramework.CastFrameFunctions = {
 
 			self.percentText:Hide()
 
-			local value = self:GetValue()
-			local minValue, maxValue = self:GetMinMaxValues()
-
 			if (self.interrupted and self.Settings.FillOnInterrupt) then
-				self:SetMinMaxValues(minValue, maxValue)
-				self:SetValue(maxValue)
+				self:SetMinMaxValues(0, 1)
+				self:SetValue(1)
 			else
-				self:SetMinMaxValues(minValue, maxValue)
-				self:SetValue(value)
+				self:FreezeTimer()
 			end
 
 			self.casting = nil
@@ -1978,10 +1990,8 @@ detailsFramework.CastFrameFunctions = {
 				self.Spark:Hide()
 				self.percentText:Hide()
 
-				local value = self:GetValue()
-				local minValue, maxValue = self:GetMinMaxValues()
-				self:SetMinMaxValues(minValue, maxValue)
-				self:SetValue(maxValue)
+				self:SetMinMaxValues(0, 1)
+				self:SetValue(1)
 
 				self.casting = nil
 				self.channeling = nil
@@ -2034,11 +2044,8 @@ detailsFramework.CastFrameFunctions = {
 					self.Spark:Hide()
 					self.percentText:Hide()
 				end
-				
-				local value = self.durationObject:GetElapsedDuration()
-				local minValue, maxValue = 0, self.durationObject:GetTotalDuration()
-				self:SetMinMaxValues(minValue, maxValue)
-				self:SetValue(value)
+
+				self:FreezeTimer()
 
 				self.casting = nil
 				self.channeling = nil
@@ -2085,11 +2092,8 @@ detailsFramework.CastFrameFunctions = {
 			self.interruptedBy = nil
 			self.isImportant = nil
 			self.notInterruptible = nil
-			
-			local value = self.durationObject:GetElapsedDuration()
-			local minValue, maxValue = 0, self.durationObject:GetTotalDuration()
-			self:SetMinMaxValues(minValue, maxValue)
-			self:SetValue(value)
+
+			self:FreezeTimer()
 
 			--set the statusbar color
 			self:UpdateCastColor()
@@ -2118,14 +2122,11 @@ detailsFramework.CastFrameFunctions = {
 			self.isImportant = nil
 			self.notInterruptible = nil
 
-			local value = self.durationObject and self.durationObject:GetElapsedDuration() or 1
-			local minValue, maxValue = 0,  self.durationObject and self.durationObject:GetTotalDuration() or 1
-			if (self.Settings.FillOnInterrupt) then
-				self:SetMinMaxValues(minValue, maxValue)
-				self:SetValue(maxValue)
+			if (self.Settings.FillOnInterrupt or not self.durationObject) then
+				self:SetMinMaxValues(0, 1)
+				self:SetValue(1)
 			else
-				self:SetMinMaxValues(minValue, maxValue)
-				self:SetValue(value)
+				self:FreezeTimer()
 			end
 
 			if (self.Settings.HideSparkOnInterrupt) then
@@ -2156,7 +2157,8 @@ detailsFramework.CastFrameFunctions = {
 		self.maxValue = endTime --self.spellEndTime - self.spellStartTime
 		--self:SetMinMaxValues(self.minValue, self.maxValue)
 		self.durationObject = durationObject
-		self:SetTimerDuration(durationObject, Enum.StatusBarInterpolation.ExponentialEaseOut, Enum.StatusBarTimerDirection.ElapsedTime)
+		self.timerDirection = Enum.StatusBarTimerDirection.ElapsedTime
+		self:SetTimerDuration(durationObject, Enum.StatusBarInterpolation.ExponentialEaseOut, self.timerDirection)
 	end,
 
 	UNIT_SPELLCAST_CHANNEL_UPDATE = function(self, unit, ...)
