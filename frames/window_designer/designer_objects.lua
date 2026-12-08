@@ -1505,7 +1505,7 @@ local buildBarsRegistration = function(previewInstance)
 				{"row_info.backdrop.color", "row_info.backdrop.size", "row_info.backdrop.use_class_colors"}),
 			option("row_info.backdrop.color", "color", Loc["STRING_OPTIONS_DESIGNER_BORDER_COLOR"], applyBarBackdrop, Loc["STRING_OPTIONS_BAR_BACKDROP_COLOR_DESC"]),
 			--the bars section slider is 0 to 10 while the default is 12, so the upper bound covers the default
-			withRange(option("row_info.backdrop.size", "range", Loc["STRING_OPTIONS_DESIGNER_BORDER_THICKNESS"], applyBarBackdrop, Loc["STRING_OPTIONS_BAR_BACKDROP_SIZE_DESC"]), 0, 16, 1),
+			withRange(option("row_info.backdrop.size", "range", Loc["STRING_OPTIONS_DESIGNER_BORDER_THICKNESS"], applyBarBackdrop, Loc["STRING_OPTIONS_BAR_BACKDROP_SIZE_DESC"]), 0, 16, 0.5, true),
 			option("row_info.backdrop.use_class_colors", "toggle", Loc["STRING_OPTIONS_BAR_COLORBYCLASS"], applyBarBackdrop, Loc["STRING_OPTIONS_BAR_COLORBYCLASS_DESC"]),
 		},
 	}
