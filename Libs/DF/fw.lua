@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: LGPL-2.1-or-later
 -- Details Framework (DetailsFramework-1.0) -- see Libs/DF/LICENSE
 
-local dversion = 787
+local dversion = 788
 
 local major, minor = "DetailsFramework-1.0", dversion
 local DF, oldminor = LibStub:NewLibrary(major, minor)
@@ -6013,6 +6013,10 @@ end
 
 --~spec
 function DF:GetSpecInfoFromSpecIcon(specIcon)
+	--a secret value cannot be used as a table key
+	if (issecretvalue and issecretvalue(specIcon)) then
+		return nil
+	end
 	local specInfo = specIconToInfo[specIcon]
 	if (not specInfo) then
 		specInfo = specIconToSpecInformation[specIcon]
@@ -6024,6 +6028,10 @@ function DF:GetSpecInfoFromSpecIcon(specIcon)
 end
 
 function DF:GetSpecIdFromSpecIcon(specIcon)
+	--a secret value cannot be used as a table key
+	if (issecretvalue and issecretvalue(specIcon)) then
+		return nil
+	end
 	local info = specIconToInfo[specIcon]
 	return info and info.specId
 end
