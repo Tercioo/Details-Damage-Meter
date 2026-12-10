@@ -1495,6 +1495,8 @@ local iconFrame_OnEnter = function(self)
 			GameCooltip:SetOption("FixedHeight", height+11)
 			GameCooltip:SetOption("LineHeightSizeOffset", -8)
 			Details:AddRoundedCornerToTooltip()
+			--the window can sit near a side of the screen, keep the tooltip inside it
+			GameCooltip:SetOption("ClampToScreen", true)
 			GameCooltip:ShowCooltip()
 
 			self.unitname = name

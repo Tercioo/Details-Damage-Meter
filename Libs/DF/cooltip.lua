@@ -30,7 +30,7 @@ end
 
 --api locals
 local PixelUtil = PixelUtil or DFPixelUtil
-local version = 36
+local version = 37
 
 local CONST_MENU_TYPE_MAINMENU = "main"
 local CONST_MENU_TYPE_SUBMENU = "sub"
@@ -194,6 +194,8 @@ function DF:CreateCoolTip()
 
 		["UseTrilinearLeft"] = true,
 		["UseTrilinearRight"] = true,
+
+		["ClampToScreen"] = true,
 	}
 
 	gameCooltip.AliasList = {
@@ -3952,6 +3954,7 @@ function DF:CreateCoolTip()
 		frame2:SetFrameStrata("TOOLTIP")
 		frame1:SetParent(UIParent)
 		frame2:SetParent(UIParent)
+		frame1:SetClampedToScreen(gameCooltip.OptionsTable.ClampToScreen and true or false)
 
 		gameCooltip.hadInteractions = false
 
