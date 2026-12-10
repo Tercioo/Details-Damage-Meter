@@ -6013,6 +6013,9 @@ end
 
 --~spec
 function DF:GetSpecInfoFromSpecIcon(specIcon)
+	if (issecretvalue and issecretvalue(specIcon)) then
+		return
+	end
 	local specInfo = specIconToInfo[specIcon]
 	if (not specInfo) then
 		specInfo = specIconToSpecInformation[specIcon]
@@ -6024,6 +6027,9 @@ function DF:GetSpecInfoFromSpecIcon(specIcon)
 end
 
 function DF:GetSpecIdFromSpecIcon(specIcon)
+	if (issecretvalue and issecretvalue(specIcon)) then
+		return
+	end
 	local info = specIconToInfo[specIcon]
 	return info and info.specId
 end
