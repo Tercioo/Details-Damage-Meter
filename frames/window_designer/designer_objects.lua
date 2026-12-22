@@ -272,6 +272,12 @@ local applyBarGrowDirection = function(instanceObject)
 	instanceObject:SetBarGrowDirection(instanceObject.bars_grow_direction)
 end
 
+--starts or stops the per second update of the window, from the value the editor already wrote
+---@param instanceObject instance
+local applyFastUpdates = function(instanceObject)
+	instanceObject:FastPSUpdate(instanceObject.row_info.fast_ps_update)
+end
+
 --the settings with no setter that every render reads: the bar highlight, always show me, the sort order and
 --the arena team colors. the redraw applyAndRedraw does after every apply is all they need
 ---@param instanceObject instance
@@ -785,6 +791,16 @@ end
 ---@param instanceObject instance
 local applyWindowBorder = function(instanceObject)
 	instanceObject:UpdateFullBorder(instanceObject.fullborder_shown, instanceObject.fullborder_color, instanceObject.fullborder_size)
+end
+
+--the space left between grouped windows is read by the snap group, which re-aligns every group when it changes.
+--a global setting is applied once per window, and the re-alignment covers every window by itself, so it runs
+--for the window being edited only
+---@param instanceObject instance
+local applyGroupingGap = function(instanceObject)
+	if (instanceObject == getEditedInstance()) then
+		Details222.WindowSnap.RefreshOptions()
+	end
 end
 
 --rounded corners are part of the skin, so the whole skin is re-applied
@@ -1367,6 +1383,10 @@ local buildWindowRegistration = function(previewInstance)
 				{"fullborder_color", "fullborder_size"}),
 			option("fullborder_color", "color", Loc["STRING_OPTIONS_DESIGNER_BORDER_COLOR"], applyWindowBorder),
 			withRange(option("fullborder_size", "range", Loc["STRING_OPTIONS_DESIGNER_BORDER_THICKNESS"], applyWindowBorder), 0, 5, 0.5, true),
+			{widget = "blank"},
+			--the space between grouped windows is shared by every window, so it is stored on details! itself
+			asGlobalSetting(withRange(option("grouping_horizontal_gap", "range", Loc["STRING_OPTIONS_GROUPING_HORIZONTAL_GAP"], applyGroupingGap, Loc["STRING_OPTIONS_GROUPING_GAP_DESC"]), 0, 20, 0.5, true)),
+			asGlobalSetting(withRange(option("grouping_vertical_gap", "range", Loc["STRING_OPTIONS_GROUPING_VERTICAL_GAP"], applyGroupingGap, Loc["STRING_OPTIONS_GROUPING_GAP_DESC"]), -5, 5, 0.5, true)),
 		},
 	}
 end
@@ -1465,7 +1485,7 @@ end
 ---@param previewInstance instance
 ---@return table
 local buildBarsRegistration = function(previewInstance)
-	return {
+	local registration = {
 		id = "BARS",
 		label = Loc["STRING_OPTIONS_DESIGNER_OBJECT_BARS"],
 		Object = collectBarWidgets(previewInstance, "statusbar"),
@@ -1509,6 +1529,13 @@ local buildBarsRegistration = function(previewInstance)
 			option("row_info.backdrop.use_class_colors", "toggle", Loc["STRING_OPTIONS_BAR_COLORBYCLASS"], applyBarBackdrop, Loc["STRING_OPTIONS_BAR_COLORBYCLASS_DESC"]),
 		},
 	}
+
+	--fast updates only exist for the classic versions of the game, retail and forever don't offer it
+	if (detailsFramework.IsTimewalkWoW()) then
+		table.insert(registration.extraOptions, 1, option("row_info.fast_ps_update", "toggle", Loc["STRING_OPTIONS_BARUR_ANCHOR"], applyFastUpdates, Loc["STRING_OPTIONS_BARUR_DESC"]))
+	end
+
+	return registration
 end
 
 --the total bar, the first row of the preview. the preview draws it whatever these settings say, dimmed while

@@ -105,7 +105,7 @@ local buildSnapOptions = function()
 		snap_distance = SNAP_DISTANCE,
 		allow_new_snaps = not Details.disable_window_groups,
 		space_between_horizontal = tonumber(Details.grouping_horizontal_gap) or 0,
-		space_between_vertical = 0,
+		space_between_vertical = tonumber(Details.grouping_vertical_gap) or 0,
 		restore_size_on_unsnap = false,
 		--profile option: grouped windows keep their own size instead of taking the size of the window they link to
 		match_sizes = not (Details.profile_save_pos and Details.profile_keep_window_sizes),

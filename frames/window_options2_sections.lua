@@ -742,6 +742,18 @@ do
                 boxfirst = true,
             },
 
+            {--always show me (the same setting as the designer's bars option)
+                type = "toggle",
+                get = function() return getInstance().following.enabled end,
+                set = function(self, fixedparam, value)
+                    editInstanceSetting(getInstance(), "following", "enabled", value)
+                    afterUpdate(getInstance())
+                end,
+                name = Loc ["STRING_OPTIONS_BAR_FOLLOWING"],
+                desc = Loc ["STRING_OPTIONS_BAR_FOLLOWING_DESC"],
+                boxfirst = true,
+            },
+
             {type = "blank"},
             {type = "label", get = function() return "Auto Erase:" end, text_template = subSectionTitleTextTemplate},
 
@@ -1185,17 +1197,6 @@ do
         --and the icon set, bar start, icon size, faction icon and arena role icon options live in the designer
         --section
         local sectionOptions = {
-            {--fast dps updates
-                type = "toggle",
-                get = function() return getInstance().row_info.fast_ps_update end,
-                set = function(self, fixedparam, value)
-                    editInstanceSetting(getInstance(), "row_info", "fast_ps_update", value)
-                    afterUpdate(getInstance())
-                end,
-                name = Loc ["STRING_OPTIONS_BARUR_ANCHOR"],
-                desc = Loc ["STRING_OPTIONS_BARUR_DESC"],
-            },
-
             {--bar orientation
                 type = "select",
                 get = function() return getInstance().bars_inverted and 2 or 1 end,
@@ -1742,23 +1743,6 @@ do
                 boxfirst = true,
             },
             {type = "blank"},
-
-            {--grouped windows horizontal gap
-                type = "range",
-                get = function() return tonumber(Details.grouping_horizontal_gap) end,
-                set = function(self, fixedparam, value)
-                    Details.grouping_horizontal_gap = value
-                    Details222.WindowSnap.RefreshOptions()
-                    afterUpdate(getInstance())
-                end,
-                min = 0,
-                max = 20,
-                usedecimals = true,
-                step = 0.5,
-                name = Loc ["STRING_OPTIONS_GROUPING_HORIZONTAL_GAP"],
-                desc = Loc ["STRING_OPTIONS_GROUPING_HORIZONTAL_GAP"],
-                thumbscale = 2.2,
-            },
 
             {--disable grouping
                 type = "toggle",

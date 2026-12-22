@@ -868,6 +868,7 @@ local default_profile = {
 		new_window_size = {width = 310, height = 158},
 		window_clamp = {-8, 0, 21, -14},
 		grouping_horizontal_gap = 0,
+		grouping_vertical_gap = 0,
 		disable_window_groups = false,
 		disable_reset_button = false,
 		disable_lock_ungroup_buttons = false,

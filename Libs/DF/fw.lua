@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: LGPL-2.1-or-later
 -- Details Framework (DetailsFramework-1.0) -- see Libs/DF/LICENSE
 
-local dversion = 789
+local dversion = 790
 
 local major, minor = "DetailsFramework-1.0", dversion
 local DF, oldminor = LibStub:NewLibrary(major, minor)
@@ -3598,7 +3598,7 @@ DF.slider_templates["OPTIONS_SLIDER_TRACK_BAR_TEMPLATE"] = {
 }
 
 --the templates of the details! options designer: toggle, slider, dropdown and color picker share one gray fill, a
---36x18 size and a pale blue for the toggle knob and the slider thumb
+--46x18 size and a pale blue for the toggle knob and the slider thumb
 
 --the background of every designer template; change it here to change it on all four
 local designerBackgroundColor = {.19, .19, .21, 1}
@@ -3612,7 +3612,7 @@ DF.switch_templates["DESIGNER_SWITCH_TEMPLATE"] = {
 	disabled_backdropcolor = designerBackgroundColor, --background while off
 	backdropbordercolor = {0, 0, 0, 1},
 	onenterbordercolor = {.5, .5, .5, 1},
-	width = 36,
+	width = 46,
 	height = 18,
 	is_toggle = true, --will call SetAsToggle()
 	toggle_knob_padding = 3,
@@ -3636,7 +3636,7 @@ DF.slider_templates["DESIGNER_SLIDER_TEMPLATE"] = {
 	amount_outline = "outline",
 	value_box = true, --will call SetValueBox()
 	value_box_side = "right", --"left", "right", "top" or "bottom"
-	value_box_width = 36,
+	value_box_width = 46,
 	value_box_height = 18,
 	value_box_backdropcolor = designerBackgroundColor, --background of the value box
 	value_box_bordercolor = {0, 0, 0, 1},
@@ -3661,7 +3661,7 @@ DF.button_templates["DESIGNER_COLORPICK_TEMPLATE"] = {
 	backdropcolor = designerBackgroundColor, --mostly covered by the color
 	backdropbordercolor = {0, 0, 0, 1},
 	onenterbordercolor = {.5, .5, .5, 1},
-	width = 36,
+	width = 46,
 	height = 18,
 	colorpick_inset = 1,
 }
