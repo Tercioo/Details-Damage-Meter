@@ -3735,8 +3735,18 @@ combatEventFrame:SetScript("OnEvent", function(mySelf, ev, ...)
             end)
         end
 
-        if (pvpLastStateChange[#pvpLastStateChange] ~= 0) then
-            arenaElapsedTime = pvpLastStateChange[#pvpLastStateChange] - pvpLastStateChange[#pvpLastStateChange-1]
+        local lastStateChange = pvpLastStateChange[#pvpLastStateChange]
+        local previousStateChange = pvpLastStateChange[#pvpLastStateChange-1]
+        if (type(lastStateChange) == "number" and type(previousStateChange) == "number" and lastStateChange > previousStateChange) then
+            arenaElapsedTime = lastStateChange - previousStateChange
+        else
+            -- Some clients can complete a PvP match without reporting both state-change timestamps.
+            local matchStartTime = Details.lastBattlegroundStartTime
+            if (type(matchStartTime) == "number" and matchStartTime > 0) then
+                arenaElapsedTime = math.max(0, GetTime() - matchStartTime)
+            else
+                arenaElapsedTime = 0
+            end
         end
 
         arenaName = GetInstanceInfo()
