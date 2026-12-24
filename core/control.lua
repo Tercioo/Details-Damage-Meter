@@ -935,25 +935,37 @@
 	if detailsFramework.IsAddonApocalypseWow() then
 		local getSegment = C_DamageMeter.GetCombatSessionFromType
 		local serverInCombat = false
-		C_Timer.NewTicker(0, function()
-			for i = 0, 1 do
-				local thisSegment = getSegment(i, 0)
-				if thisSegment then
-					if issecretvalue(thisSegment.combatSources[1] and thisSegment.combatSources[1].name) then
-						if not serverInCombat then
-							Details:SendEvent("SERVER_COMBAT_STARTED")
-						end
-						serverInCombat = true
-						Details222.Apocalypse.ServerInCombat = true
-					else
-						if serverInCombat then
-							Details:SendEvent("SERVER_COMBAT_ENDED")
-						end
-						serverInCombat = false
-						Details222.Apocalypse.ServerInCombat = false
-					end
-				end
+
+		--each call to getSegment makes the game build a table for every combatant in the session,
+		--so this cannot run every frame, the cost grows with the size of the group
+		local serverCombatCheckInterval = 0.1
+
+		local isSessionSecret = function(sessionType)
+			local thisSegment = getSegment(sessionType, 0)
+			local firstSource = thisSegment and thisSegment.combatSources and thisSegment.combatSources[1]
+			return firstSource ~= nil and issecretvalue(firstSource.name)
+		end
+
+		local checkServerCombat = function()
+			--the two sessions can disagree, e.g. the current session is still empty right after a pull,
+			--the server is in combat if any of them is secret (1 = current, 0 = overall)
+			local bIsInCombat = isSessionSecret(1) or isSessionSecret(0)
+			if bIsInCombat == serverInCombat then
+				return
 			end
+
+			serverInCombat = bIsInCombat
+			Details:SendEvent(bIsInCombat and "SERVER_COMBAT_STARTED" or "SERVER_COMBAT_ENDED")
+			Details222.Apocalypse.ServerInCombat = bIsInCombat
+		end
+
+		C_Timer.NewTicker(serverCombatCheckInterval, checkServerCombat)
+
+		--the event fires before a restriction starts and after it ends, check on the next frame to not wait for the ticker
+		local restrictionFrame = CreateFrame("frame")
+		restrictionFrame:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
+		restrictionFrame:SetScript("OnEvent", function()
+			C_Timer.After(0, checkServerCombat)
 		end)
 	end
 
