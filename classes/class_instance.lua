@@ -1075,31 +1075,6 @@ local instanceMixins = {
 	end,
 }
 
-if detailsFramework.IsAddonApocalypseWow() then
-	local serverCombatListener = Details:CreateEventListener()
-	serverCombatListener:RegisterEvent("SERVER_COMBAT_STARTED", function(eventName, combatObject)
-		for _, instance in ipairs(Details:GetAllInstances()) do
-			if instance:IsEnabled() then
-				if instance:GetApocalypseSourceType() == Details222.Apocalypse.TypeDetails then
-					--caches will be tagged as dirty and require a cleanup later
-					instance:SetSegmentType(1, true)
-					print("Details! (debug) auto swapping.")
-				end
-			end
-		end
-	end)
-	serverCombatListener:RegisterEvent("SERVER_COMBAT_ENDED", function(eventName, combatObject)
-		--force a refresh in all window to clean the dirty caches if the window data is from the game
-		for _, instance in ipairs(Details:GetAllInstances()) do
-			if instance:IsEnabled() then
-				if instance:GetApocalypseSourceType() == Details222.Apocalypse.TypeGame then
-					instance:RefreshWindow(true)
-				end
-			end
-		end
-	end)
-end
-
 function Details:ClearSecretFontStrings(instance)
 	local bars = instance.barras
 	for i = 1, #bars do
