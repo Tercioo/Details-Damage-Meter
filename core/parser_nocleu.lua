@@ -283,10 +283,6 @@ function Details222.BParser.GetCustomDataForWindow(instance, attributeId)
                 durationSeconds = 1,
             }
 
-            if Details222.Apocalypse.IsServerInCombat() then
-                return session
-            end
-
             local combat
             local segmentType, segmentId = instance:GetSegmentType(), instance:GetNewSegmentId()
             if segmentType > 1 then
@@ -295,6 +291,13 @@ function Details222.BParser.GetCustomDataForWindow(instance, attributeId)
             else
                 combat = Details222.B.GetSegment(DETAILS_SEGMENTTYPE_TYPE, segmentType, 2)
                 segmentType = segmentType
+            end
+
+            --while in combat the guid is a secret and the game doesn't accept it to get the spells, show an empty window until the combat ends
+            for i = 1, #combat.combatSources do
+                if issecretvalue(combat.combatSources[i].sourceGUID) then
+                    return session
+                end
             end
 
             for i = 1, #combat.combatSources do
