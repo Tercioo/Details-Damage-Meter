@@ -2675,9 +2675,10 @@ function Details:GetPositionOnScreen()
 	-- credits to ckknight (http://www.curseforge.com/profiles/ckknight/)
 	local _scale = self.baseframe:GetEffectiveScale()
 	local _UIscale = UIParent:GetScale()
-	xOfs = xOfs*_scale - GetScreenWidth()*_UIscale/2
-	yOfs = yOfs*_scale - GetScreenHeight()*_UIscale/2
-	return xOfs/_UIscale, yOfs/_UIscale
+	--the position is restored relative to the center of UIParent, which isn't the center of the screen when
+	--UIParent doesn't cover all of it (e.g. the UI is shifted down below the notch of a macbook)
+	local parentX, parentY = UIParent:GetCenter()
+	return xOfs*_scale/_UIscale - parentX, yOfs*_scale/_UIscale - parentY
 end
 
 --alias
