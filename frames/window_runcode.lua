@@ -38,10 +38,15 @@ function Details222.AutoRunCode.OpenRunCodeWindow()
         local autoRunCodeFrame = detailsRunCodePanel or detailsFramework:CreateSimplePanel(UIParent, 700, 480, "Details! Run Code", "DetailsRunCodePanel")
 
         --lua editor
-        local codeEditor = detailsFramework:NewSpecialLuaEditorEntry(UIParent, 885, 510, nil, nil, false, true, true)
+        --parented to the panel, so raising the plugin window also raises the editor instead of covering it
+        local codeEditor = detailsFramework:NewSpecialLuaEditorEntry(autoRunCodeFrame, 885, 510, nil, nil, false, true, true)
         codeEditor:SetPoint("topleft", autoRunCodeFrame, "topleft", 20, -56)
         codeEditor:SetFrameStrata(autoRunCodeFrame:GetFrameStrata())
         codeEditor:SetFrameLevel(autoRunCodeFrame:GetFrameLevel()+1)
+
+        --the line numbers are drawn over the code, don't let them take the mouse clicks
+        codeEditor.scrollnumberlines:EnableMouse(false)
+        codeEditor.editboxlines:EnableMouse(false)
 
         function Details222.AutoRunCode.CodeEditorSetText(codeKey)
             local text = Details222.AutoRunCode.CodeTable[codeKey]
