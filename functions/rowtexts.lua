@@ -497,6 +497,108 @@
 		end
 	end
 
+	--a font file only draws the scripts it has glyphs for, and most of the fonts used on bars are latin only: a
+	--unit name in cyrillic, hangul or chinese shows as a row of empty boxes. a font family carries one file per
+	--alphabet and the game picks the one matching the text, without the addon having to read it, so it also works
+	--for names that are secret values.
+	local CONST_ALPHABETS = {"roman", "korean", "simplifiedchinese", "traditionalchinese", "russian"}
+
+	local CONST_LOCALE_ALPHABETS = {
+		["koKR"] = "korean",
+		["zhCN"] = "simplifiedchinese",
+		["zhTW"] = "traditionalchinese",
+		["ruRU"] = "russian",
+	}
+
+	local clientAlphabet = CONST_LOCALE_ALPHABETS[GetLocale()] or "roman"
+
+	--fonts a western client can select which also have cyrillic letters, they keep drawing cyrillic names
+	local CONST_CYRILLIC_FONTS = {"\\expressway", "\\oswald", "\\arialn", "_cyr%."}
+
+	local hasCyrillicLetters = function(fontFile)
+		fontFile = fontFile:lower()
+		for _, pattern in ipairs(CONST_CYRILLIC_FONTS) do
+			if (fontFile:find(pattern)) then
+				return true
+			end
+		end
+		return false
+	end
+
+	---@type table<string, table> font families by file, size and outline. the game never frees a font object, so they are shared
+	local fontFamilies = {}
+	local amountOfFamilies = 0
+
+	--never shown, resolves a face and an outline the same way the framework does for any other text
+	local resolverFontString
+
+	---@param face string font file, LibSharedMedia font name or the name of a font object
+	---@param size number
+	---@param outline any
+	---@return table? fontFamily nil when the client can't create one
+	local getFontFamily = function(face, size, outline)
+		if (not CreateFontFamily or not GameFontNormal.GetFontObjectForAlphabet) then
+			return
+		end
+
+		resolverFontString = resolverFontString or UIParent:CreateFontString(nil, "background", "GameFontHighlight")
+		resolverFontString:SetFontObject("GameFontHighlight")
+		detailsFramework:SetFont(resolverFontString, face, size, outline)
+
+		local fontFile, fontSize, fontFlags = resolverFontString:GetFont()
+		if (not fontFile) then
+			return
+		end
+
+		fontSize = math.floor(fontSize * 100 + 0.5) / 100
+		fontFlags = fontFlags or ""
+
+		local key = fontFile .. "|" .. fontSize .. "|" .. fontFlags
+		if (fontFamilies[key]) then
+			return fontFamilies[key]
+		end
+
+		local members = {}
+		for index, alphabet in ipairs(CONST_ALPHABETS) do
+			local memberFile = fontFile
+
+			--the selected font always draws latin letters and the language of the client
+			local bUseSelectedFont = alphabet == "roman" or alphabet == clientAlphabet or (alphabet == "russian" and hasCyrillicLetters(fontFile))
+			if (not bUseSelectedFont) then
+				local gameFont = GameFontNormal:GetFontObjectForAlphabet(alphabet)
+				memberFile = gameFont and gameFont:GetFont() or fontFile
+			end
+
+			members[index] = {alphabet = alphabet, file = memberFile, height = fontSize, flags = fontFlags}
+		end
+
+		amountOfFamilies = amountOfFamilies + 1
+		local fontFamily = CreateFontFamily("DetailsRowTextFontFamily" .. amountOfFamilies, members)
+		fontFamilies[key] = fontFamily
+
+		return fontFamily
+	end
+
+	---set the font of a text which can show unit names, letters missing in the font are drawn with the game font.
+	---do not call SetFont, SetFontSize, SetFontFace or SetFontOutline on the fontstring after this, they replace the
+	---whole family with a single file
+	---@param fontString fontstring
+	---@param face string font file, LibSharedMedia font name or the name of a font object
+	---@param size number
+	---@param outline any
+	function rowTexts.SetFont(fontString, face, size, outline)
+		local fontFamily = getFontFamily(face, size, outline)
+		if (not fontFamily) then
+			detailsFramework:SetFont(fontString, face, size, outline)
+			return
+		end
+
+		--a font object brings its own color, class colored texts only get theirs back on the next bar refresh
+		local red, green, blue, alpha = fontString:GetTextColor()
+		fontString:SetFontObject(fontFamily)
+		fontString:SetTextColor(red, green, blue, alpha)
+	end
+
 	---style one fontstring; called twice per settings index, once for each parallel set.
 	---deliberately does not touch SetPoint, see the note at the top of this file.
 	local applyStyleToFontString = function(fontString, settings, justifyH, face, size, outline, shadow, fixedColor)
@@ -504,9 +606,9 @@
 			return
 		end
 
-		--the font goes first: this reaches FontString:SetFont, and it is not worth depending on
-		--that leaving justification, shadow and spacing alone
-		detailsFramework:SetFont(fontString, face, size, outline)
+		--the font goes first: this reaches FontString:SetFontObject, which also brings the
+		--justification, shadow and spacing of the font object
+		rowTexts.SetFont(fontString, face, size, outline)
 
 		fontString:SetJustifyH(justifyH)
 		fontString:SetJustifyV(settings.justifyV)

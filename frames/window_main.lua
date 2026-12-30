@@ -1024,8 +1024,7 @@ local lineScript_Onenter = function(self)
 
 		end
 
-		Details:SetFontSize(Details.left_anti_truncate.text, self._instance.row_info.font_size)
-		Details:SetFontFace(Details.left_anti_truncate.text, self._instance.row_info.font_face_file)
+		Details222.RowTexts.SetFont(Details.left_anti_truncate.text, self._instance.row_info.font_face_file, self._instance.row_info.font_size, "")
 		Details:SetFontColor(Details.left_anti_truncate.text, lefttext:GetTextColor())
 
 		Details.left_anti_truncate:SetPoint("left", lefttext, "left", -3, 0)
