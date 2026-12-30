@@ -1154,7 +1154,12 @@ function DF:CreateCoolTip()
 				menuButton.leftText:SetHeight(0)
 			end
 
-			if (menuButton.leftText.requiredFont) then --the language detector require this font to be used
+			local explicitFont = leftTextSettings[7]
+			local explicitFontSize = leftTextSettings[6] or gameCooltip.OptionsTable.TextSize or gameCooltip.default_text_size
+			local explicitFontFlags = leftTextSettings[8] or gameCooltip.OptionsTable.TextShadow or ""
+			if (type(explicitFont) == "string" and explicitFont:find("\\", 1, true) and menuButton.leftText:SetFont(explicitFont, explicitFontSize, explicitFontFlags)) then
+				-- The explicit font file was applied. Keep it instead of the detected font.
+			elseif (menuButton.leftText.requiredFont) then --the language detector require this font to be used
 				local _, size, flags = menuButton.leftText:GetFont()
 				DF:SetFont(menuButton.leftText, menuButton.leftText.requiredFont, size, flags)
 
