@@ -932,6 +932,35 @@
 		--issue: invalidCombat will be just floating around in memory if not destroyed
 	end --end of leaving combat function
 
+	if detailsFramework.IsAddonApocalypseWow() then
+		local combatTestFrame = CreateFrame("frame")
+
+        combatTestFrame:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
+
+        local meterRestrictionTypes = { -- Restrictions that can effect the meter data being secret.
+            [Enum.AddOnRestrictionType.Combat] = true
+        }
+
+        local activeMeterRestrictions = {}
+
+        combatTestFrame:SetScript("OnEvent", function(self, event, type, state)
+            if meterRestrictionTypes[type] then
+                if state > 0 then -- State is activating or active
+                    if not next(activeMeterRestrictions) then
+                        Details:SendEvent("SERVER_COMBAT_STARTED")
+                    end
+                    activeMeterRestrictions[type] = true
+                    Details222.Apocalypse.ServerInCombat = true
+                else
+                    activeMeterRestrictions[type] = nil
+                    if not next(activeMeterRestrictions) then
+                        Details:SendEvent("SERVER_COMBAT_ENDED")
+                        Details222.Apocalypse.ServerInCombat = false
+                    end
+                end
+            end
+        end)
+	end
 
 	--~arena
 	---@class arena_ally : table
