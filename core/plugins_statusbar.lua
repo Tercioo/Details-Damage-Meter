@@ -942,16 +942,6 @@ do
 							local segmentType = instance:GetSegmentType()
 							if (segmentType <= 1) then
 								local thisElapsedTime = Details222.B.GetCombatTime(segmentType)
-
-								if thisElapsedTime == nil and segmentType == 0 then
-									--get using older method
-									thisElapsedTime = C_DamageMeter.GetSessionDurationSeconds(0)
-								end
-
-								if (thisElapsedTime and issecretvalue(thisElapsedTime) and segmentType == 1) then
-									thisElapsedTime = C_DamageMeter.GetSessionDurationSeconds(1)
-								end
-
 								local formattedTime = formatTime(thisElapsedTime)
 								displayText = formattedTime
 							else

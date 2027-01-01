@@ -495,10 +495,6 @@
 			return 1
 		end
 
-		function Details222.B.GetCombatTime(id)
-			return Details222.B.GetSegment("ID", id, 0).durationSeconds
-		end
-
 		function Details222.B.GetCurrentTime(segmentType)
 			return Details222.B.GetSegment("Type", segmentType, 0).durationSeconds
 		end
