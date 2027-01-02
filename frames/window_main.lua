@@ -5790,7 +5790,7 @@ local buildSegmentTooltip = function(self, deltaTime, allInOneWindowFrame)
 			local bByUser = true
 
 			local selectExpired = function(_, _, sessionId)
-				instance:SetNewSegmentId(sessionId)
+				instance:SetNewSegmentId(sessionId, nil, bByUser)
 				instance:SetSegmentType(2, bForceRefresh, bByUser)
 				afterSetSession()
 			end
