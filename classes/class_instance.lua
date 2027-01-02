@@ -687,7 +687,10 @@ local instanceMixins = {
 		instance.sessionType = sessionType
 		Details222.BParser.lastEventTime = 0
 
-		Details222.BParser.SetTitleText(instance, "")
+		if sessionType ~= 2 or sessionType ~= old or
+			not instance.attribute_text.show_timer or not instance:IsLowerInstance() then
+			Details222.BParser.SetTitleText(instance, "")
+		end
 
 		if bForceRefresh then
 			instance:RefreshWindow(bForceRefresh)
